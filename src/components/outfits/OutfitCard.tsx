@@ -118,7 +118,7 @@ export function OutfitCard({ outfit, garments, onDeleted }: OutfitCardProps) {
                 autoComplete="off"
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
-                className="w-full rounded-lg border border-line bg-white px-2.5 py-1 text-sm text-ink"
+                className="w-full rounded-lg border border-edge bg-white px-2.5 py-1 text-sm text-ink"
               />
               <div className="mt-2 flex gap-2">
                 <button

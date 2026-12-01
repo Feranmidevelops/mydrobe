@@ -19,16 +19,22 @@ Two layers, as in the theme: a warm brown and cream **palette**, and **roles** t
 | Role | Value | Use |
 |---|---|---|
 | `ink` | espresso | Main text, primary button fill |
-| `ink-soft` | `#6a4b3a` | Secondary text, quiet buttons |
-| `muted` | taupe | Captions, hints, labels |
+| `ink-soft` | `#6a4b3a` | Secondary text, quiet buttons, and any text on the stage |
+| `muted` | taupe | Captions, hints, labels, except on the stage |
 | `canvas` | cream | Page background |
 | `surface` | `#fbf8f4` | Raised panels, cards, floating controls |
 | `stage` | `#e9ddd0` | The 3D stage (drawn as a radial gradient, `#f7f0e8` to `#e4d6c7`) |
 | `line` | `#e5d9cc` | Borders and dividers |
+| `edge` | `#8c8179` | The outline of a text field |
 | `accent` | tan | Focus outline |
 | `warn` / `warn-soft` | `#7a4f0e` / `#f9eed6` | Warning text on its pale fill |
 
-Text contrast: `ink` on `canvas` is 11:1, `muted` on `canvas` 5.3:1 and on `mist` 4.6:1, and `warn` on `warn-soft` 6.2:1.
+Contrast:
+
+- **Text:** `ink` on `canvas` is 11:1, `muted` on `canvas` 5.3:1 and on `mist` 4.6:1, and `warn` on `warn-soft` 6.2:1.
+- **Text on the stage:** `ink-soft` holds 5.5:1 even at the gradient's darkest edge, where `muted` falls to 4.1:1, under the 4.5:1 small text needs.
+- **Field outlines:** `edge` is 3.4:1 on `canvas`, 3.6:1 on `surface` and 3.8:1 against a field's white, over the 3:1 WCAG asks for a control's edge. `line` is only 1.24:1, so it stays for dividers and cards, where the edge isn't what shows you the control.
+- **Checks:** `e2e/contrast.spec.ts` measures both on screen, since the axe check can't see them.
 
 ## Type
 
@@ -69,7 +75,7 @@ Text contrast: `ink` on `canvas` is 11:1, `muted` on `canvas` 5.3:1 and on `mist
 | Garment card | `rounded-xl bg-mist` well with a canvas thumbnail, 14 px name, "2D only" badge | Wardrobe shelves |
 | Drop zone and add card | Dashed `border-ink/25` on `surface`, darker border and `sand` on hover | Add clothes, upload, empty outfits |
 | Outfit card | `rounded-2xl border border-line bg-surface p-3`, `border-ink` when worn | Saved outfits |
-| Text field | `rounded-full border border-line bg-white px-4 py-2 text-sm` | Outfit name |
+| Text field | `rounded-full border border-edge bg-white px-4 py-2 text-sm` (`rounded-lg` inside cards and dialogs) | Outfit name, renaming an outfit, a garment's name |
 | Toast | `rounded-2xl bg-ink text-cream shadow-lg` with a dismiss button | Added, saved, errors |
 | Dialog | Native `<dialog>`, `rounded-2xl`, full screen on phones, blurred backdrop | Add clothes |
 
@@ -83,6 +89,3 @@ Text contrast: `ink` on `canvas` is 11:1, `muted` on `canvas` 5.3:1 and on `mist
    - Headings at one level mix bold and semibold: the landing's are bold, the privacy title semibold, and dialog titles bold where stage messages are semibold.
 4. **The primary button is written out 10 times**, with `ink` or `espresso`, `semibold` or `medium`, and `py-2` or `py-2.5`. That's well past three uses, so it's ready to be one `<Button size>` component.
 5. **Colours outside the theme:** the stage gradient's hexes in `FittingRoomPage.tsx`, and `SeparationPreview.tsx`'s canvas colours, which repeat `tan` and `espresso`.
-6. **Contrast:**
-   - `line` is 1.24:1 on `canvas`, too faint to outline the text field (WCAG asks 3:1 for a control's edge).
-   - `muted` text on the stage gradient drops to about 4.4:1, under 4.5:1 for small text.

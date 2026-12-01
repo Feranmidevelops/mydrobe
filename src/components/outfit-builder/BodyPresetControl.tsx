@@ -44,7 +44,7 @@ export function BodyPresetControl() {
           </button>
         ))}
       </div>
-      <p className="text-[11px] text-muted">Visual body shapes, not size advice</p>
+      <p className="text-[11px] text-ink-soft">Visual body shapes, not size advice</p>
     </div>
   )
 }

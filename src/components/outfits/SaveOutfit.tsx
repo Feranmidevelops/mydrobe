@@ -75,7 +75,7 @@ export function SaveOutfit({ garments }: { garments: Garment[] }) {
             autoComplete="off"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2 text-sm text-ink"
+            className="min-w-0 flex-1 rounded-full border border-edge bg-white px-4 py-2 text-sm text-ink"
           />
           <button
             type="submit"
