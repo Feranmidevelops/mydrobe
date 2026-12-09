@@ -39,18 +39,26 @@ export const FIGURE: Box = { left: -0.45, right: 0.45, top: 1.8, bottom: 0.15 }
 /** Hues of the generated photos: red shirt, green pocket, blue trousers. */
 export const HUE = { red: 0, green: 134, blue: 226 } as const
 
-/** A screenshot of the canvas once it has stopped changing: two identical shots in a row. */
-export async function settledStageShot(page: Page, { intervalMs = 250, timeout = 20_000 } = {}): Promise<StageShot> {
+/**
+ * A screenshot of the canvas once it has stopped changing: two identical shots in a row.
+ * `scale: 'css'` takes one pixel per CSS pixel instead of per device pixel, which on a
+ * phone's 3× screen is a ninth of the pixels to capture and compare: plenty for checks of
+ * how much of the view changed, though not for measuring a garment's edges.
+ */
+export async function settledStageShot(
+  page: Page,
+  { intervalMs = 250, timeout = 20_000, scale = 'device' }: { intervalMs?: number; timeout?: number; scale?: 'css' | 'device' } = {},
+): Promise<StageShot> {
   const canvas = stageCanvas(page)
   await nextFrames(page)
   const box = await canvas.boundingBox()
   if (!box) throw new Error('The 3D canvas is not on screen')
   const deadline = Date.now() + timeout
   // animations: 'disabled' keeps spinners in the overlays from changing pixels forever.
-  let previous = await canvas.screenshot({ animations: 'disabled' })
+  let previous = await canvas.screenshot({ animations: 'disabled', scale })
   for (;;) {
     await page.waitForTimeout(intervalMs) // a sampling interval, not a wait for some state
-    const next = await canvas.screenshot({ animations: 'disabled' })
+    const next = await canvas.screenshot({ animations: 'disabled', scale })
     if (next.equals(previous)) {
       const pixels = decodePng(next)
       return { ...pixels, cssWidth: box.width, cssHeight: box.height, scale: pixels.width / box.width }

@@ -9,6 +9,17 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'touch input goes thr
 
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
 
+/*
+ * Every finger move waits for frames, drawn in software at this 3× screen's size, so
+ * each costs about half a second: the full-circle turn took 50 of its 60 seconds with
+ * 72 of them. The gestures need only a few moves to show they turn, zoom and leave the
+ * page still (the camera's damping adds up to the same turn however a drag is split),
+ * and these checks only ask how much of the view changed, which a shot per CSS pixel,
+ * a ninth of the device pixels, measures just as well.
+ */
+const GESTURE_STEPS = 8
+const PHONE_SHOT = { scale: 'css' } as const
+
 async function canvasCentre(page: Page) {
   const box = await stageCanvas(page).boundingBox()
   if (!box) throw new Error('The 3D canvas is not on screen')
@@ -36,40 +47,40 @@ test('a card scrolled into view stops below the pinned stage, not behind it', as
 
 test('one finger turns the mannequin a full circle, and the page stays still', async ({ page }) => {
   await openFittingRoom(page)
-  const home = await settledStageShot(page)
+  const home = await settledStageShot(page, PHONE_SHOT)
   const figure = homeRegion(home, FIGURE)
   const { box, centre } = await canvasCentre(page)
 
-  await touchDrag(page, centre, box.height / 4)
-  const turned = await settledStageShot(page)
+  await touchDrag(page, centre, box.height / 4, 0, GESTURE_STEPS)
+  const turned = await settledStageShot(page, PHONE_SHOT)
   expect(changedShare(home, turned, figure)).toBeGreaterThan(0.05)
   // The stage takes touches for itself (touch-action: none), so the page doesn't scroll.
   expect(await scrollY(page)).toBe(0)
 
   // The rest of the way round brings it back to where it started: there's no limit on turning.
-  await touchDrag(page, centre, (box.height * 3) / 4, 0, 48)
-  expect(changedShare(home, await settledStageShot(page), figure)).toBeLessThan(0.02)
+  await touchDrag(page, centre, (box.height * 3) / 4, 0, 2 * GESTURE_STEPS)
+  expect(changedShare(home, await settledStageShot(page, PHONE_SHOT), figure)).toBeLessThan(0.02)
 })
 
 test('a drag that starts level with the body size buttons, off to one side, still turns the mannequin', async ({
   page,
 }) => {
   await openFittingRoom(page)
-  const home = await settledStageShot(page)
+  const home = await settledStageShot(page, PHONE_SHOT)
   const { box } = await canvasCentre(page)
   const presets = await stage(page).getByRole('radiogroup', { name: 'Body preset' }).boundingBox()
   // The row the buttons sit in spans the whole stage, but only the buttons should take touches.
-  await touchDrag(page, { x: box.x + 20, y: presets!.y + presets!.height / 2 }, box.height / 4)
-  expect(changedShare(home, await settledStageShot(page), homeRegion(home, FIGURE))).toBeGreaterThan(0.05)
+  await touchDrag(page, { x: box.x + 20, y: presets!.y + presets!.height / 2 }, box.height / 4, 0, GESTURE_STEPS)
+  expect(changedShare(home, await settledStageShot(page, PHONE_SHOT), homeRegion(home, FIGURE))).toBeGreaterThan(0.05)
 })
 
 test('two fingers zoom, and the page stays still', async ({ page }) => {
   await openFittingRoom(page)
-  const home = await settledStageShot(page)
+  const home = await settledStageShot(page, PHONE_SHOT)
   const { centre } = await canvasCentre(page)
 
-  await pinch(page, centre, 60, 220)
-  const zoomed = await settledStageShot(page)
+  await pinch(page, centre, 60, 220, GESTURE_STEPS)
+  const zoomed = await settledStageShot(page, PHONE_SHOT)
   expect(changedShare(home, zoomed, homeRegion(home, FIGURE))).toBeGreaterThan(0.05)
   expect(await scrollY(page)).toBe(0)
 })
