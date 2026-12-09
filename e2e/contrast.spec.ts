@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { decodePng, type Pixels } from './support/png.ts'
-import { garmentCard, openFittingRoom, stage } from './support/fitting-room.ts'
+import { currentOutfit, garmentCard, openFittingRoom, stage } from './support/fitting-room.ts'
 import { expect, test } from './support/test.ts'
 
 /*
@@ -57,8 +57,8 @@ test('small text on the 3D stage stays readable against its backdrop', async ({ 
 test('the outfit name field shows its edge', async ({ page }) => {
   await openFittingRoom(page)
   await garmentCard(page, 'Oxford stripe shirt').click()
-  await page.getByRole('button', { name: 'Save outfit' }).click()
-  const field = page.getByLabel('Name this outfit')
+  await currentOutfit(page).getByRole('button', { name: 'Save outfit' }).click()
+  const field = currentOutfit(page).getByLabel('Name this outfit')
   await expect(field).toBeFocused()
   await field.blur() // the focus ring would stand in for the edge
 

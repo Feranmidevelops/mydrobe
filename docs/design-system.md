@@ -76,6 +76,7 @@ Contrast:
 | Drop zone and add card | Dashed `border-ink/25` on `surface`, darker border and `sand` on hover | Add clothes, upload, empty outfits |
 | Outfit card | `rounded-2xl border border-line bg-surface p-3`, `border-ink` when worn | Saved outfits |
 | Text field | `rounded-full border border-edge bg-white px-4 py-2 text-sm` (`rounded-lg` inside cards and dialogs) | Outfit name, renaming an outfit, a garment's name |
+| Outfit bar | `sticky bottom-0 border-t border-line bg-surface/95 backdrop-blur`, overlapping round thumbnails, the names, and the primary button. It shows only while the outfit's own Save is out of sight | Saving while browsing the wardrobe |
 | Toast | `rounded-2xl bg-ink text-cream shadow-lg` with a dismiss button | Added, saved, errors |
 | Dialog | Native `<dialog>`, `rounded-2xl`, full screen on phones, blurred backdrop | Add clothes |
 
