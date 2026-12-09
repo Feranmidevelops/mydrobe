@@ -1,8 +1,10 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { Garment } from '../../features/garments/garment.types'
 import { useWardrobeStore } from '../../store/wardrobe.store'
+import type { SaveOutfitHandle } from '../outfits/SaveOutfit'
 import { SavedOutfits } from '../outfits/SavedOutfits'
 import { LockIcon } from '../ui/icons'
+import { OutfitBar } from './OutfitBar'
 import { OutfitSummary } from './OutfitSummary'
 import { WardrobeShelves } from './WardrobeShelves'
 
@@ -26,6 +28,15 @@ export function WardrobePanel({ garments, onAddClothes }: WardrobePanelProps) {
   const counts: Record<Tab, number> = { wardrobe: garments.length, outfits: outfitCount }
   const tabId = (value: Tab) => `${baseId}-${value}-tab`
   const panelId = (value: Tab) => `${baseId}-${value}-panel`
+  const outfit = useRef<HTMLElement>(null)
+  const saveArea = useRef<HTMLDivElement>(null)
+  const saveOutfit = useRef<SaveOutfitHandle>(null)
+
+  // The outfit bar's Save: back up to the outfit, where its name form opens (and takes the focus).
+  const saveFromBar = () => {
+    outfit.current?.scrollIntoView({ block: 'start' })
+    saveOutfit.current?.startNaming()
+  }
 
   // Arrow keys move between tabs, as they do in any tab list.
   const moveBetweenTabs = (event: KeyboardEvent) => {
@@ -44,7 +55,7 @@ export function WardrobePanel({ garments, onAddClothes }: WardrobePanelProps) {
 
   return (
     <div className="flex flex-col gap-8 p-4 sm:p-6">
-      <OutfitSummary garments={garments} />
+      <OutfitSummary garments={garments} ref={outfit} saveArea={saveArea} saveOutfit={saveOutfit} />
 
       <div>
         <div
@@ -88,6 +99,8 @@ export function WardrobePanel({ garments, onAddClothes }: WardrobePanelProps) {
           deletes it.
         </p>
       )}
+
+      <OutfitBar garments={garments} saveArea={saveArea} onSave={saveFromBar} />
     </div>
   )
 }

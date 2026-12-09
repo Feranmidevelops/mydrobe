@@ -17,7 +17,7 @@ function ViewerMessage({ title, children, role = 'status', action }: ViewerMessa
     <div role={role} className="grid h-full place-items-center p-8 text-center">
       <div className="max-w-sm">
         <p className="text-lg font-semibold tracking-tight text-ink">{title}</p>
-        <p className="mt-2 text-sm text-muted">{children}</p>
+        <p className="mt-2 text-sm text-ink-soft">{children}</p>
         {action && (
           <button
             type="button"

@@ -221,7 +221,7 @@ export function GarmentReview({ photo, onChooseAnother, onAdd }: GarmentReviewPr
                 onChange={(event) => setName(event.target.value)}
                 maxLength={60}
                 autoComplete="off"
-                className="mt-2 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink"
+                className="mt-2 w-full rounded-lg border border-edge bg-white px-3 py-2 text-sm text-ink"
               />
             </div>
 

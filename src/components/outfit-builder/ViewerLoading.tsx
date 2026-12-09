@@ -9,7 +9,7 @@ export function ViewerLoading() {
   const slow = useAfter(SLOW_MS)
   return (
     <div role="status" className="grid h-full place-items-center px-6 text-center">
-      <div className="flex flex-col items-center gap-3 text-muted">
+      <div className="flex flex-col items-center gap-3 text-ink-soft">
         <Spinner />
         <span className="text-sm">Setting up the fitting room…</span>
         {slow && <span className="max-w-60 text-xs">This can take a little longer on a slow connection.</span>}

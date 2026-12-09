@@ -28,6 +28,8 @@
   --color-stage: #e9ddd0;
   --color-surface: #fbf8f4;
   --color-line: #e5d9cc;
+  /* The outline of a text field: 3:1 or more on canvas, surface and the field's white, as WCAG asks. */
+  --color-edge: #8c8179;
   --color-accent: var(--color-tan);
   --color-warn: #7a4f0e;
   --color-warn-soft: #f9eed6;

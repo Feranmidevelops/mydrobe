@@ -1,18 +1,28 @@
+import type { Ref } from 'react'
 import { GARMENT_CATEGORY_LABELS, type Garment } from '../../features/garments/garment.types'
 import { resolveSelection } from '../../features/outfits/outfit.selection'
 import { useWardrobeStore } from '../../store/wardrobe.store'
-import { SaveOutfit } from '../outfits/SaveOutfit'
+import { SaveOutfit, type SaveOutfitHandle } from '../outfits/SaveOutfit'
 import { CloseIcon } from '../ui/icons'
 import { GarmentThumbnail } from './GarmentThumbnail'
 
-export function OutfitSummary({ garments }: { garments: Garment[] }) {
+interface OutfitSummaryProps {
+  garments: Garment[]
+  ref?: Ref<HTMLElement>
+  /** The box around Save, so the outfit bar can tell when it's out of sight. */
+  saveArea?: Ref<HTMLDivElement>
+  /** Lets the outfit bar open the name form. */
+  saveOutfit?: Ref<SaveOutfitHandle>
+}
+
+export function OutfitSummary({ garments, ref, saveArea, saveOutfit }: OutfitSummaryProps) {
   const selection = useWardrobeStore((state) => state.selection)
   const takeOff = useWardrobeStore((state) => state.takeOff)
   const clearOutfit = useWardrobeStore((state) => state.clearOutfit)
   const worn = resolveSelection(selection, garments)
 
   return (
-    <section aria-labelledby="outfit-heading">
+    <section ref={ref} aria-labelledby="outfit-heading">
       <div className="flex items-baseline justify-between">
         <h2 id="outfit-heading" className="text-xl font-bold tracking-tight">
           Current outfit
@@ -64,7 +74,9 @@ export function OutfitSummary({ garments }: { garments: Garment[] }) {
               </li>
             ))}
           </ul>
-          <SaveOutfit garments={garments} />
+          <div ref={saveArea}>
+            <SaveOutfit garments={garments} ref={saveOutfit} />
+          </div>
         </>
       )}
     </section>

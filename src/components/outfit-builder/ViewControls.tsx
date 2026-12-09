@@ -33,7 +33,7 @@ export function ViewControls() {
           <ResetIcon className="size-3.5" />
         </button>
       </div>
-      <p className="hidden text-[11px] text-muted sm:block">
+      <p className="hidden text-[11px] text-ink-soft sm:block">
         <span className="pointer-coarse:hidden">Drag to rotate · scroll to zoom</span>
         <span className="hidden pointer-coarse:inline">Drag to rotate · pinch to zoom</span>
       </p>

@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useImperativeHandle, useState, type FormEvent, type Ref } from 'react'
 import type { Garment } from '../../features/garments/garment.types'
 import {
   isWearingOutfit,
@@ -10,11 +10,16 @@ import { StorageError } from '../../features/storage/storage-error'
 import { useWardrobeStore } from '../../store/wardrobe.store'
 import { CheckIcon } from '../ui/icons'
 
+export interface SaveOutfitHandle {
+  /** Opens the name form, as the Save outfit button does; the outfit bar lower down uses it. */
+  startNaming(): void
+}
+
 /**
  * Saves what's on the mannequin as a named outfit: a button that opens a
  * small name form, or a note when this exact look is already saved.
  */
-export function SaveOutfit({ garments }: { garments: Garment[] }) {
+export function SaveOutfit({ garments, ref }: { garments: Garment[]; ref?: Ref<SaveOutfitHandle> }) {
   const inputId = useId()
   const errorId = useId()
   const selection = useWardrobeStore((state) => state.selection)
@@ -32,6 +37,7 @@ export function SaveOutfit({ garments }: { garments: Garment[] }) {
     setError(null)
     setNaming(true)
   }
+  useImperativeHandle(ref, () => ({ startNaming }))
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -75,7 +81,7 @@ export function SaveOutfit({ garments }: { garments: Garment[] }) {
             autoComplete="off"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-2 text-sm text-ink"
+            className="min-w-0 flex-1 rounded-full border border-edge bg-white px-4 py-2 text-sm text-ink"
           />
           <button
             type="submit"

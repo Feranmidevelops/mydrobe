@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { garmentCard, openFittingRoom, stage, stageCanvas } from './support/fitting-room.ts'
+import { currentOutfit, garmentCard, openFittingRoom, stage, stageCanvas } from './support/fitting-room.ts'
 import { changedShare, FIGURE, homeRegion, settledStageShot } from './support/stage.ts'
 import { expect, test } from './support/test.ts'
 import { pinch, touchDrag } from './support/touch.ts'
@@ -79,4 +79,22 @@ test('a swipe on the wardrobe scrolls the page, and the stage stays pinned at th
   await touchDrag(page, { x: 195, y: 780 }, 0, -300, 12)
   await expect.poll(() => scrollY(page)).toBeGreaterThan(100)
   expect((await stage(page).boundingBox())!.y).toBe(0)
+})
+
+test('far down the wardrobe, saving stays in reach and comes back below the stage', async ({ page }) => {
+  await openFittingRoom(page)
+  await garmentCard(page, 'Oxford stripe shirt').tap()
+  await garmentCard(page, 'Black tailored trousers').tap()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+
+  const bar = page.getByRole('group', { name: 'Your outfit' })
+  await expect(bar).toBeInViewport()
+  await bar.getByRole('button', { name: 'Save outfit' }).tap()
+
+  // The name form comes into view below the pinned stage, not behind it.
+  const name = currentOutfit(page).getByLabel('Name this outfit')
+  await expect(name).toBeFocused()
+  const pinned = (await stage(page).boundingBox())!
+  await expect.poll(async () => (await name.boundingBox())!.y).toBeGreaterThanOrEqual(pinned.y + pinned.height)
+  await expect(name).toBeInViewport()
 })
