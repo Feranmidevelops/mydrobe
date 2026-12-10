@@ -10,7 +10,8 @@ export function useOutOfReach(target: RefObject<HTMLElement | null>, watching: b
   const [outOfReach, setOutOfReach] = useState(false)
 
   useEffect(() => {
-    if (!watching) return
+    // jsdom, where the unit tests run, can't say what's on top at a point: there, it's never out of reach.
+    if (!watching || typeof document.elementFromPoint !== 'function') return
     let frame = 0
     const check = () => {
       frame = 0

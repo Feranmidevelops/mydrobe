@@ -45,6 +45,12 @@ export default defineConfig({
       name: 'safari',
       use: { ...devices['Desktop Safari'], viewport: { width: 1280, height: 800 } },
       testIgnore: [WEBGL_OFF, TOUCH],
+      // Playwright's WebKit build for Windows now and then freezes a page outright: its
+      // main thread stops answering, with nothing logged, while a photo is being fitted
+      // or the 3D view starts. It came and went with no change to the app: from none in
+      // 32 visits to several in a few dozen. So a failure here gets one more go in a fresh
+      // browser, and the report lists a test that only passed on that go as flaky.
+      retries: CI ? 2 : 1,
     },
     // Real browser switches rather than a patched page: no WebGL at all, then WebGL 1 only.
     // (--disable-gpu isn't one of them: Chromium falls back to software rendering.)
