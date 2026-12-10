@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { MydrobePerfProbe } from '../src/lib/perf.ts'
 import { PHOTOS } from './fixtures/photos.ts'
-import { garmentCard, openFittingRoom, photoGarment, seedGarments, storageReady } from './support/fitting-room.ts'
+import { garmentCard, openFittingRoom, photoGarment, seedGarments, stageCanvas, storageReady } from './support/fitting-room.ts'
 import { nextFrames, pageNow } from './support/marks.ts'
 import { expect, test } from './support/test.ts'
 
@@ -34,5 +34,8 @@ test('putting on the first pieces never waits for a shader to compile', async ({
     .poll(() => page.evaluate((since) => performance.getEntriesByName('mydrobe:fit-start').some((entry) => entry.startTime >= since), since))
     .toBe(true)
   await nextFrames(page)
+  // A view that has lost its graphics context compiles nothing, so the count would pass for the wrong reason.
+  const lost = await stageCanvas(page).evaluate((canvas) => (canvas as HTMLCanvasElement).getContext('webgl2')?.isContextLost())
+  expect(lost, 'the 3D view lost its graphics context').toBe(false)
   expect(await programs(page), 'shaders compiled on the spot').toBe(ready)
 })
