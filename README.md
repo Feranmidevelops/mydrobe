@@ -13,7 +13,7 @@ Style your own clothes on an interactive 3D mannequin, right in the browser. Myd
   - choose or drop a JPEG, PNG or WebP photo (up to 15 MB), with the four photo rules alongside
   - check how it came out: the background is faded so you can see what counts as garment, and you choose a name (suggested from the main colour), what it is, the sleeve length and how much background to remove
   - add it, and it appears under *Your clothes* with a cut-out thumbnail and goes straight onto the mannequin. It can be removed again.
-- A demo wardrobe of 8 pieces next to your own, with category filters across both. Pick one item per category to dress the mannequin.
+- A demo wardrobe of 8 pieces next to your own, with category filters across both. Pick one item per category to dress the mannequin. A first visit finds it already in a starter look, the landing page's Medium figure, with a hint to swap any piece.
 - **Saved outfits.** *Save outfit* names what's on the mannequin and remembers its body shape. The *Outfits* tab lists them to wear again, rename or delete. If a piece in an outfit is later removed, the outfit says which one is gone instead of breaking.
 - **Everything is kept in this browser** with IndexedDB: your clothes, their photos and your outfits survive a reload. Nothing is uploaded anywhere. If the browser won't allow saving (some private modes), the app says so and still works for that visit.
 - A **privacy page** at `/privacy`, linked from the footer, says what's kept on the device, what isn't collected, how to delete it and who to contact. Keep it in step with what the app stores (see *Saving on this device*).
@@ -134,6 +134,7 @@ Persistence uses IndexedDB through Dexie (`src/lib/db.ts`), keeping UI state (Zu
 - New uploads are saved first and only then added to the wardrobe, so a failed save (a full device, say) gets a clear message and can simply be tried again.
 - The saved wardrobe is read once when the fitting room opens. Photos get object URLs, which are released when a piece is removed.
 - Data stays in this browser on this device. Clearing browsing data deletes it, and the app says so.
+- One `localStorage` key, `mydrobe:dressed-before`, notes that the mannequin has been dressed here, so the fitting room stops opening in its starter look (`src/features/outfits/starter-look.ts`). It holds nothing else, and the privacy page mentions it. The browser tests set it, so they start bare; `e2e/first-visit.spec.ts` doesn't.
 
 ## Landing page images
 
@@ -165,7 +166,7 @@ The mannequin is generated in code (`src/features/mannequin/body-shape.ts`), so 
 ## Known limitations
 
 - Saved clothes and outfits live in this browser only: they don't sync between devices or browsers, and clearing browsing data deletes them. Two open tabs don't see each other's changes until reloaded.
-- What's on the mannequin isn't remembered between visits; save it as an outfit to keep it.
+- What's on the mannequin isn't remembered between visits; save it as an outfit to keep it. Until you've dressed it yourself in this browser, it opens in the starter look; after that it opens bare.
 - Only shirts and trousers can be worn on the mannequin. Other uploads (outerwear, shoes, accessories) are kept in the wardrobe in 2D.
 - Photos that break the [photo rules](docs/milestone-2-photo-trial.md#the-input-contract-for-uploads) (worn, folded, busy backgrounds) separate poorly. The review step shows this before anything is added. A hanger can show at the collar, and background can peek through a neck opening.
 - The mannequin is a stylised figure generated in code, not a realistic body scan. Garments are fitted shells with no cloth simulation, folds or drape.
