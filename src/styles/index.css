@@ -97,3 +97,71 @@
     overflow: hidden;
   }
 }
+
+@layer components {
+  /*
+   * The fitting room's curtain (StageCurtain.tsx): two linen panels with soft
+   * folds, hung across the stage while the 3D view loads, drawn back to either
+   * side once the mannequin is drawn. Light enough that the logo and the view
+   * controls stay readable over it.
+   */
+  .stage-curtain {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .stage-curtain-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(50% + 1px);
+    background:
+      /* Shade under the rail and at the hem. */
+      linear-gradient(180deg, rgb(74 45 31 / 0.12), transparent 20%, transparent 78%, rgb(74 45 31 / 0.16)),
+      /* The folds. */
+      repeating-linear-gradient(90deg, #d8c6af 0, #eadccb 16px, #f6eee3 28px, #e8dac8 42px, #d8c6af 64px);
+    transition: transform 950ms cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+  }
+
+  .stage-curtain-panel[data-side='left'] {
+    left: 0;
+    transform-origin: left center;
+    box-shadow: inset -12px 0 16px -12px rgb(74 45 31 / 0.35);
+  }
+
+  .stage-curtain-panel[data-side='right'] {
+    right: 0;
+    transform-origin: right center;
+    box-shadow: inset 12px 0 16px -12px rgb(74 45 31 / 0.35);
+  }
+
+  /*
+   * Drawn back: each panel gathers towards its side as it goes, its folds
+   * bunching up, and its inner edge reaches the side just as the draw ends.
+   */
+  [data-curtain='opening'] > .stage-curtain-panel[data-side='left'] {
+    transform: translateX(-50%) scaleX(0.5);
+  }
+
+  [data-curtain='opening'] > .stage-curtain-panel[data-side='right'] {
+    transform: translateX(50%) scaleX(0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage-curtain {
+      transition: opacity 200ms ease-out;
+    }
+
+    .stage-curtain-panel,
+    [data-curtain='opening'] > .stage-curtain-panel[data-side] {
+      transition: none;
+      transform: none;
+    }
+
+    .stage-curtain[data-curtain='opening'] {
+      opacity: 0;
+    }
+  }
+}

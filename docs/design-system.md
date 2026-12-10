@@ -58,7 +58,11 @@ Contrast:
 - **Shadow:** `sm` for anything floating over the stage and the selected tab, `lg` for the toast, `2xl` for the dialog on desktop, and a 1 px `line` shadow under the stage pinned on phones.
 - **Floating over the 3D stage:** `bg-surface/90`, `ring-1 ring-line`, `shadow-sm`, `backdrop-blur`.
 - **Focus:** a 2 px `accent` outline with a 2 px offset on every focusable element (global `:focus-visible`).
-- **Motion:** colour transitions on hover (Tailwind's 150 ms), and a 3–4% scale on card hover, motion-safe only. `animate-appear` fades in after 400 ms over 200 ms, so quick statuses never flash. Smooth scrolling only without reduced motion.
+- **Motion:**
+  - Colour transitions on hover use Tailwind's 150 ms, and cards scale 3–4% on hover, motion-safe only.
+  - `animate-appear` fades in after 400 ms over 200 ms, so quick statuses never flash.
+  - Smooth scrolling happens only without reduced motion.
+  - The stage curtain's draw is the one bigger move: 950 ms, `cubic-bezier(0.65, 0, 0.35, 1)`, and a 200 ms fade with reduced motion.
 
 ## Components
 
@@ -77,6 +81,7 @@ Contrast:
 | Outfit card | `rounded-2xl border border-line bg-surface p-3`, `border-ink` when worn | Saved outfits |
 | Text field | `rounded-full border border-edge bg-white px-4 py-2 text-sm` (`rounded-lg` inside cards and dialogs) | Outfit name, renaming an outfit, a garment's name |
 | Outfit bar | `sticky bottom-0 border-t border-line bg-surface/95 backdrop-blur`, overlapping round thumbnails, the names, and the primary button. It shows only while the outfit's own Save is out of sight | Saving while browsing the wardrobe |
+| Stage curtain | Two linen panels (`.stage-curtain` in `index.css`), soft folds in sand tones, light enough that the stage's overlays stay readable. Carries the loading status, and draws back to the sides on the first frame | The 3D view loading |
 | Toast | `rounded-2xl bg-ink text-cream shadow-lg` with a dismiss button | Added, saved, errors |
 | Dialog | Native `<dialog>`, `rounded-2xl`, full screen on phones, blurred backdrop | Add clothes |
 

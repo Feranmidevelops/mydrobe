@@ -38,9 +38,11 @@ function Plinth() {
 interface FittingRoomProps {
   /** Called if the browser takes the 3D context away, as phones short of memory can. */
   onContextLost?: () => void
+  /** Called once the mannequin has been drawn for the first time. */
+  onFirstFrame?: () => void
 }
 
-export default function FittingRoom({ onContextLost }: FittingRoomProps) {
+export default function FittingRoom({ onContextLost, onFirstFrame }: FittingRoomProps) {
   const preset = useWardrobeStore((state) => state.bodyPreset)
   const selection = useWardrobeStore((state) => state.selection)
   const garments = useWardrobeGarments()
@@ -73,6 +75,7 @@ export default function FittingRoom({ onContextLost }: FittingRoomProps) {
             toneMapping: gl.toneMapping,
             exposure: gl.toneMappingExposure,
           })
+          onFirstFrame?.()
         })
         gl.domElement.addEventListener('webglcontextlost', (event) => {
           // Let the page offer a restart rather than leave a frozen picture.
