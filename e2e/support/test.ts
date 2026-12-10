@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test as base } from '@playwright/test'
+import { DRESSED_BEFORE_KEY } from '../../src/features/outfits/starter-look.ts'
 
 /** Console noise that isn't the app's fault. Only add to this with a reason. */
 const IGNORED = [/GL Driver Message/, /GPU stall due to ReadPixels/]
@@ -31,11 +32,32 @@ function endWebKit() {
  * or list the expected messages in `ignoredConsole`.
  */
 export const test = base.extend<
-  { allowPageErrors: boolean; ignoredConsole: RegExp[]; pageErrors: string[] },
+  { allowPageErrors: boolean; ignoredConsole: RegExp[]; pageErrors: string[]; returningVisitor: boolean; visitorHistory: void },
   { closeFrozenWebKit: void }
 >({
   allowPageErrors: [false, { option: true }],
   ignoredConsole: [[], { option: true }],
+  /*
+   * A first-time visitor finds the mannequin in a starter look. Tests start as
+   * someone who has dressed it before, so it opens bare and each test chooses
+   * what goes on; first-visit.spec.ts turns this off.
+   */
+  returningVisitor: [true, { option: true }],
+  visitorHistory: [
+    async ({ context, returningVisitor }, use) => {
+      if (returningVisitor) {
+        await context.addInitScript((key) => {
+          try {
+            if (localStorage.getItem(key) === null) localStorage.setItem(key, '1')
+          } catch {
+            // No storage at all: then nobody is ever a returning visitor.
+          }
+        }, DRESSED_BEFORE_KEY)
+      }
+      await use()
+    },
+    { auto: true },
+  ],
   pageErrors: [
     async ({ page, allowPageErrors, ignoredConsole }, use) => {
       const errors: string[] = []

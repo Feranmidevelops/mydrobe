@@ -55,6 +55,10 @@ export default function PrivacyPage() {
             <li>the name, category and colours of the piece, and the type and size of the file you chose;</li>
             <li>the outfits you save.</li>
           </ul>
+          <p>
+            Once you've dressed the mannequin yourself, it also notes that you have, so the fitting room stops opening
+            in its starter look. The note says nothing about what you wore.
+          </p>
           <p>None of this is sent to Mydrobe or anyone else. There's no server that stores your wardrobe.</p>
         </Section>
 

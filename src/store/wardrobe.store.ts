@@ -10,6 +10,7 @@ import {
   type GarmentSelection,
 } from '../features/outfits/outfit.selection'
 import type { Outfit } from '../features/outfits/outfit.types'
+import { rememberDressedBefore } from '../features/outfits/starter-look'
 
 /** A one-off camera move; the id lets the same view be requested twice in a row. */
 export interface ViewRequest {
@@ -41,9 +42,17 @@ function mergeRestored<T extends { id: string }>(current: T[], restored: T[]): T
   return [...current, ...restored.filter((item) => !known.has(item.id))]
 }
 
+/** What any change the visitor makes to the outfit adds: it's theirs now, and remembered as such. */
+function ownChoice() {
+  rememberDressedBefore()
+  return { starterLook: false }
+}
+
 interface WardrobeState {
   bodyPreset: BodyPreset
   selection: GarmentSelection
+  /** True while the mannequin wears the starter look a first-time visitor finds it in. */
+  starterLook: boolean
   viewRequest: ViewRequest | null
   /** The person's own clothes, newest first. */
   uploads: Garment[]
@@ -59,6 +68,8 @@ interface WardrobeState {
   wear: (garments: Pick<Garment, 'id' | 'category'>[]) => void
   /** Replaces everything on the mannequin, and its body shape, e.g. to reopen a saved outfit. */
   dress: (selection: GarmentSelection, bodyPreset: BodyPreset) => void
+  /** Dresses the mannequin in the starter look; unlike the actions above, it isn't the visitor's choice. */
+  wearStarterLook: (garments: Pick<Garment, 'id' | 'category'>[]) => void
   takeOff: (category: GarmentCategory) => void
   clearOutfit: () => void
   requestView: (view: ViewRequest['view']) => void
@@ -91,6 +102,7 @@ interface WardrobeState {
 export const useWardrobeStore = create<WardrobeState>()((set) => ({
   bodyPreset: 'medium',
   selection: {},
+  starterLook: false,
   viewRequest: null,
   uploads: [],
   outfits: [],
@@ -99,12 +111,13 @@ export const useWardrobeStore = create<WardrobeState>()((set) => ({
   fitting: {},
   setBodyPreset: (bodyPreset) => set({ bodyPreset }),
   toggleGarment: (garment) =>
-    set((state) => ({ selection: toggleInSelection(state.selection, garment) })),
-  wear: (garments) => set((state) => ({ selection: wearInSelection(state.selection, garments) })),
-  dress: (selection, bodyPreset) => set({ selection, bodyPreset }),
+    set((state) => ({ selection: toggleInSelection(state.selection, garment), ...ownChoice() })),
+  wear: (garments) => set((state) => ({ selection: wearInSelection(state.selection, garments), ...ownChoice() })),
+  dress: (selection, bodyPreset) => set({ selection, bodyPreset, ...ownChoice() }),
+  wearStarterLook: (garments) => set({ selection: wearInSelection({}, garments), starterLook: true }),
   takeOff: (category) =>
-    set((state) => ({ selection: removeFromSelection(state.selection, category) })),
-  clearOutfit: () => set({ selection: {} }),
+    set((state) => ({ selection: removeFromSelection(state.selection, category), ...ownChoice() })),
+  clearOutfit: () => set({ selection: {}, ...ownChoice() }),
   requestView: (view) =>
     set((state) => ({ viewRequest: { view, id: (state.viewRequest?.id ?? 0) + 1 } })),
   addUpload: (garment) => set((state) => ({ uploads: [garment, ...state.uploads] })),

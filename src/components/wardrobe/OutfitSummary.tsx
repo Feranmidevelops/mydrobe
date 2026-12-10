@@ -19,6 +19,7 @@ export function OutfitSummary({ garments, ref, saveArea, saveOutfit }: OutfitSum
   const selection = useWardrobeStore((state) => state.selection)
   const takeOff = useWardrobeStore((state) => state.takeOff)
   const clearOutfit = useWardrobeStore((state) => state.clearOutfit)
+  const starterLook = useWardrobeStore((state) => state.starterLook)
   const worn = resolveSelection(selection, garments)
 
   return (
@@ -44,6 +45,9 @@ export function OutfitSummary({ garments, ref, saveArea, saveOutfit }: OutfitSum
         </p>
       ) : (
         <>
+          {starterLook && (
+            <p className="mt-2 text-sm text-ink-soft">Here’s a look to start with. Pick any piece below to swap it in.</p>
+          )}
           <ul className="mt-3 space-y-2">
             {worn.map(({ garment, renderability }) => (
               <li key={garment.id} className="rounded-xl border border-line bg-surface p-2">
